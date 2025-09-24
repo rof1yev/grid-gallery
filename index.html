@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flexbox Grid with Skeleton</title>
+    <style>
+      body {
+        box-sizing: border-box;
+        padding: 0;
+        margin: 0;
+        background-color: #121212;
+      }
+
+      .wrapper {
+        padding: 5px;
+        display: grid;
+        gap: 5px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-auto-flow: dense;
+      }
+
+      .horizontal {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+
+      .vertical {
+        grid-row: span 2;
+      }
+
+      .big {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+
+      .box {
+        position: relative;
+        border-radius: 4px;
+      }
+
+      .box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .box span {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-content: center;
+        position: absolute;
+        left: 5px;
+        top: 5px;
+        color: #fff;
+        font-family: sans-serif;
+        background-color: rgba(0, 0, 0, 0.5);
+        border-radius: 50%;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper"></div>
+
+    <script>
+      const ACCESS_TOKEN =
+        "NWSSffcymbHWYsfXi6xVOIFzhmHTrlxT7Nh0fdoLfI9yR7KIebDWfprE";
+      const BASE_URL = "https://api.pexels.com/v1/";
+
+      const getRandomImages = async (count = 15) => {
+        const res = await fetch(`${BASE_URL}curated?per_page=${count}`, {
+          headers: {
+            Authorization: ACCESS_TOKEN,
+          },
+        });
+
+        const data = await res.json();
+        return data.photos;
+      };
+
+      window.addEventListener("DOMContentLoaded", async () => {
+        const wrapper = document.querySelector(".wrapper");
+        const images = await getRandomImages(60);
+        const randomClasses = ["", "horizontal", "vertical", "big"];
+
+        images.forEach(({ src }, i) => {
+          const extraClass =
+            randomClasses[Math.floor(Math.random() * randomClasses.length)];
+
+          const box = document.createElement("div");
+          box.classList = `box ${extraClass}`;
+          box.id = `box-${i + 1}`;
+
+          const image = document.createElement("img");
+          image.src = src.large;
+          image.alt = `Image-${i}`;
+
+          box.appendChild(image);
+
+          const span = document.createElement("span");
+          span.textContent = i + 1;
+          box.appendChild(span);
+
+          wrapper.appendChild(box);
+        });
+      });
+    </script>
+  </body>
+</html>
